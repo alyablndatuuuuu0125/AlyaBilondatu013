@@ -2,80 +2,98 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>To-Do List Alya</title>
+<title>To-Do List Alya - Fitur Edit</title>
 
 <style>
-body{
+body {
   font-family: Arial, sans-serif;
-  background:#f4f4f4;
-  display:flex;
-  justify-content:center;
-  margin-top:50px;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
 }
 
-.container{
-  background:white;
-  padding:20px;
-  width:350px;
-  border-radius:10px;
-  box-shadow:0 0 10px rgba(0,0,0,0.1);
+.container {
+  background: white;
+  padding: 20px;
+  width: 380px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }
 
-h2{
-  text-align:center;
+h2 {
+  text-align: center;
 }
 
-input{
-  width:65%;
-  padding:8px;
+input {
+  width: 65%;
+  padding: 8px;
 }
 
-button{
-  padding:8px;
-  cursor:pointer;
+button {
+  padding: 8px;
+  cursor: pointer;
 }
 
-ul{
-  list-style:none;
-  padding:0;
-  margin-top:15px;
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
 }
 
-li{
-  padding:8px;
-  margin-bottom:5px;
-  background:#eee;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-radius:5px;
+li {
+  padding: 8px;
+  margin-bottom: 5px;
+  background: #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 5px;
 }
 
-.completed{
-  text-decoration:line-through;
-  color:gray;
+.completed {
+  text-decoration: line-through;
+  color: gray;
 }
 
-.delete-btn{
-  background:red;
-  color:white;
-  border:none;
-  border-radius:5px;
-  padding:4px 8px;
+.btn-group {
+  display: flex;
+  gap: 5px;
 }
 
-.clear-btn{
-  background:#444;
-  color:white;
-  border:none;
-  border-radius:5px;
-  margin-top:10px;
+.edit-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 8px;
 }
 
-.info{
-  font-size:12px;
-  color:#555;
-  margin-top:10px;
+.delete-btn {
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+
+.clear-btn {
+  background: #444;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin-top: 10px;
+}
+
+.info {
+  font-size: 12px;
+  color: #555;
+  margin-top: 10px;
+}
+
+span.task-text {
+  flex-grow: 1;
+  cursor: pointer;
 }
 </style>
 </head>
@@ -99,104 +117,116 @@ Jumlah tugas: <span id="taskCount">0</span>
 </div>
 
 <script>
-
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-function saveTasks(){
+function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-function updateCount(){
+function updateCount() {
   document.getElementById("taskCount").textContent = tasks.length;
 }
 
-function renderTasks(){
-
+function renderTasks() {
   const list = document.getElementById("taskList");
   list.innerHTML = "";
 
-  tasks.forEach((task,index)=>{
-
+  tasks.forEach((task, index) => {
     const li = document.createElement("li");
-    li.textContent = task.text;
 
-    if(task.completed){
-      li.classList.add("completed");
-    }
+    // Elemen teks tugas
+    const span = document.createElement("span");
+    span.textContent = task.text;
+    span.classList.add("task-text");
+    if (task.completed) span.classList.add("completed");
+    span.onclick = () => toggleTask(index);
 
-    li.onclick = () => toggleTask(index);
+    // Wadah tombol aksi
+    const btnGroup = document.createElement("div");
+    btnGroup.classList.add("btn-group");
 
+    // Fitur Baru: Tombol Edit
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.classList.add("edit-btn");
+    editBtn.onclick = (e) => {
+      e.stopPropagation();
+      const newText = prompt("Ubah tugas:", task.text);
+      if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        saveTasks();
+        renderTasks();
+      }
+    };
+
+    // Tombol Hapus
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "X";
     deleteBtn.classList.add("delete-btn");
-
-    deleteBtn.onclick = (e)=>{
+    deleteBtn.onclick = (e) => {
       e.stopPropagation();
-
-      if(confirm("Yakin ingin menghapus tugas ini?")){
+      if (confirm("Yakin ingin menghapus tugas ini?")) {
         deleteTask(index);
       }
     };
 
-    li.appendChild(deleteBtn);
+    btnGroup.appendChild(editBtn);
+    btnGroup.appendChild(deleteBtn);
+    
+    li.appendChild(span);
+    li.appendChild(btnGroup);
     list.appendChild(li);
-
   });
 
   updateCount();
 }
 
-function addTask(){
-
+function addTask() {
   const input = document.getElementById("taskInput");
   const text = input.value.trim();
 
-  if(text === ""){
+  if (text === "") {
     alert("Tugas tidak boleh kosong!");
     return;
   }
 
   tasks.push({
-    text:text,
-    completed:false
+    text: text,
+    completed: false
   });
 
-  input.value="";
-
+  input.value = "";
   saveTasks();
   renderTasks();
 }
 
-function toggleTask(index){
+function toggleTask(index) {
   tasks[index].completed = !tasks[index].completed;
   saveTasks();
   renderTasks();
 }
 
-function deleteTask(index){
-  tasks.splice(index,1);
+function deleteTask(index) {
+  tasks.splice(index, 1);
   saveTasks();
   renderTasks();
 }
 
-function clearAll(){
-
-  if(confirm("Hapus semua tugas?")){
-    tasks=[];
+function clearAll() {
+  if (confirm("Hapus semua tugas?")) {
+    tasks = [];
     saveTasks();
     renderTasks();
   }
-
 }
 
-document.getElementById("taskInput").addEventListener("keypress",function(e){
-  if(e.key==="Enter"){
+document.getElementById("taskInput").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
     addTask();
   }
 });
 
 renderTasks();
-
 </script>
 
 </body>
